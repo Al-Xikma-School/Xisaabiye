@@ -24,6 +24,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>XISAABIYE – مدرسة الحكمة</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+// Parse 'YYYY-MM-DD' as LOCAL time (not UTC) so 12:00 AM transactions on the 1st are included
+function parseLocalDate(v){ if(v instanceof Date) return new Date(v); const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v)); return m? new Date(+m[1],+m[2]-1,+m[3]) : new Date(v); }
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -5044,8 +5048,8 @@ function applyFilters() {
   } else if(dur==='custom') {
     const from = document.getElementById('filterDateFrom')?.value;
     const to   = document.getElementById('filterDateTo')?.value;
-    if(from) { cutoffDate = new Date(from); data = data.filter(t => new Date(t.dateObj||t.date) >= new Date(from)); }
-    if(to)   data = data.filter(t => new Date(t.dateObj||t.date) <= new Date(to+'T23:59:59'));
+    if(from) { cutoffDate = parseLocalDate(from); data = data.filter(t => new Date(t.dateObj||t.date) >= parseLocalDate(from)); }
+    if(to)   data = data.filter(t => new Date(t.dateObj||t.date) <= new Date(parseLocalDate(to).getTime()+86399999));
   }
 
   if(type!=='all') data = data.filter(t=>t.type===type);
@@ -6377,8 +6381,8 @@ function printReport() {
   } else if (_rptDuration === 'custom') {
     const fv = document.getElementById('rptFilterDateFrom')?.value;
     const tv = document.getElementById('rptFilterDateTo')?.value;
-    if (fv) { durFrom = new Date(fv); durFrom.setHours(0,0,0,0); }
-    if (tv) { durTo   = new Date(tv); durTo.setHours(23,59,59,999); }
+    if (fv) { durFrom = parseLocalDate(fv); durFrom.setHours(0,0,0,0); }
+    if (tv) { durTo   = parseLocalDate(tv); durTo.setHours(23,59,59,999); }
     _prPeriodLabel = (fv||'') + (fv&&tv?' → ':'') + (tv||'');
   } else {
     // 'all'
@@ -6739,8 +6743,8 @@ function renderReportBooksTable() {
   } else if (_rptDuration==='custom') {
     const fv=document.getElementById('rptFilterDateFrom')?.value;
     const tv=document.getElementById('rptFilterDateTo')?.value;
-    if(fv){durFrom=new Date(fv); durFrom.setHours(0,0,0,0);}
-    if(tv){durTo=new Date(tv); durTo.setHours(23,59,59,999);}
+    if(fv){durFrom= parseLocalDate(fv); durFrom.setHours(0,0,0,0);}
+    if(tv){durTo= parseLocalDate(tv); durTo.setHours(23,59,59,999);}
   }
   const _rFilter = t => {
     if(!t.dateObj) return true;
@@ -7280,8 +7284,8 @@ function applyBudgetFilter() {
   } else if (budCurrentDuration === 'custom') {
     const fromVal = document.getElementById('budFilterDateFrom')?.value;
     const toVal   = document.getElementById('budFilterDateTo')?.value;
-    if (fromVal) { durFrom = new Date(fromVal); durFrom.setHours(0,0,0,0); }
-    if (toVal)   { durTo   = new Date(toVal);   durTo.setHours(23,59,59,999); }
+    if (fromVal) { durFrom = parseLocalDate(fromVal); durFrom.setHours(0,0,0,0); }
+    if (toVal)   { durTo   = parseLocalDate(toVal);   durTo.setHours(23,59,59,999); }
   }
 
   const includeOpening = document.getElementById('budIncludeOpeningBal')?.checked || false;
@@ -7417,8 +7421,8 @@ function _updateBudgetSummaryOnly() {
   } else if (budCurrentDuration === 'custom') {
     const fromVal = document.getElementById('budFilterDateFrom')?.value;
     const toVal   = document.getElementById('budFilterDateTo')?.value;
-    if (fromVal) { durFrom = new Date(fromVal); durFrom.setHours(0,0,0,0); }
-    if (toVal)   { durTo   = new Date(toVal);   durTo.setHours(23,59,59,999); }
+    if (fromVal) { durFrom = parseLocalDate(fromVal); durFrom.setHours(0,0,0,0); }
+    if (toVal)   { durTo   = parseLocalDate(toVal);   durTo.setHours(23,59,59,999); }
   }
   const includeOpening = document.getElementById('budIncludeOpeningBal')?.checked || false;
   const txSource = allTx.filter(t => {
@@ -8312,8 +8316,8 @@ function _mshGetFilteredPays() {
     if (_mshPeriod === 'custom') {
       const fromVal = document.getElementById('msh-dateFrom')?.value;
       const toVal   = document.getElementById('msh-dateTo')?.value;
-      if (fromVal && p.dateMs < new Date(fromVal).getTime()) return false;
-      if (toVal   && p.dateMs > new Date(toVal).getTime() + 86399999) return false;
+      if (fromVal && p.dateMs < parseLocalDate(fromVal).getTime()) return false;
+      if (toVal   && p.dateMs > parseLocalDate(toVal).getTime() + 86399999) return false;
     }
     if (search && !p.staffName.toLowerCase().includes(search) && !(p.method||'').toLowerCase().includes(search)) return false;
     return true;
